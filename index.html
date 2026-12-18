@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <!-- Movimiento: GSAP (animaciones), ScrollTrigger (efectos ligados al scroll) y Lenis (scroll suave), desde jsDelivr.
+       «defer»: no retrasan la carga del sistema; si no llegan, el sistema funciona igual, sin estos efectos. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js" integrity="sha384-R18XzqnxvVLEF+BYfhpmDx30v7eP83fAckyfoRzK7/Uf6nGqufcmsk0eAKo7S3RU" crossorigin="anonymous"></script>
+  <script>
+    // La portada espera a la animación de entrada (como máximo 2,5 s, por si las librerías no cargan)
+    (function () {
+      try {
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var h = document.documentElement;
+        h.classList.add('mo-espera');
+        setTimeout(function () { h.classList.remove('mo-espera'); }, 2500);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/app.css?v=1.0.0">
+</head>
+<body>
+
+<!-- ===== LOADING OVERLAY ===== -->
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="loader loader-big loader-dark"></div>
+  <p>Cargando...</p>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<!-- ===== MODAL ===== -->
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="modal-close" onclick="closeModal()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- LOGIN SCREEN -->
+<!-- ================================================================ -->
+<div id="loginContainer" class="login-container">
+
+  <!-- Panel de identidad -->
+  <section class="login-hero" aria-hidden="false">
+    <div class="login-hero-pattern"></div>
+
+    <div class="login-brand">
+      <div class="login-brand-mark"><i class="fa-solid fa-heart-pulse"></i></div>
+      <span id="loginHeroEmpresa">Sistema de Solicitudes</span>
+    </div>
+
+    <div class="login-hero-copy">
+      <div class="login-hero-kicker"><span class="dot"></span> Gestión interna en línea</div>
+      <h1>Cuidamos a quienes <em>cuidan</em> de los demás.</h1>
+      <p class="lead">Solicitudes, equipos, accesos y bienestar del personal en un solo lugar, siempre al ritmo de tu equipo.</p>
+      <div class="ecg">
+        <svg viewBox="0 0 600 90" preserveAspectRatio="none">
+          <path class="ecg-base" d="M0 52 H600"/>
+          <path class="ecg-line" d="M0 52 H120 L138 52 L150 30 L162 52 L176 52 L188 8 L204 82 L218 40 L230 52 H330 L344 52 L354 36 L364 52 H420 L432 52 L444 8 L460 82 L474 40 L486 52 H600"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="login-features">
+      <div class="login-feature"><i class="fa-solid fa-file-circle-check"></i><strong>Solicitudes</strong><span>Registro y seguimiento en tiempo real</span></div>
+      <div class="login-feature"><i class="fa-solid fa-laptop-medical"></i><strong>Equipos</strong><span>Inventario, entregas y actas</span></div>
+      <div class="login-feature"><i class="fa-solid fa-shield-heart"></i><strong>Bienestar</strong><span>Vacaciones y soporte al personal</span></div>
+    </div>
+  </section>
+
+  <!-- Panel de acceso -->
+  <section class="login-panel">
+    <div class="login-card">
+      <div class="login-logo">
+        <img id="loginLogoImg" src="" alt="" class="hidden">
+        <h2 id="loginEmpresaNombre">Sistema de Solicitudes</h2>
+        <p>Ingrese sus credenciales para continuar</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="login-tabs" role="tablist">
+        <div class="login-tab active" data-tab="login" onclick="showLoginTab('login')" role="tab">Iniciar Sesión</div>
+        <div class="login-tab" data-tab="register" onclick="showLoginTab('register')" role="tab">Registrarse</div>
+        <div class="login-tab" data-tab="recover" onclick="showLoginTab('recover')" role="tab">Recuperar</div>
+      </div>
+
+      <!-- Login Form -->
+      <div id="form-login" class="login-form">
+        <div class="form-group">
+          <label for="loginUser">Usuario, correo o DNI</label>
+          <div class="input-icon">
+            <i class="fa-regular fa-user lead-icon" id="loginUserIcon"></i>
+            <input type="text" class="form-input" id="loginUser" placeholder="Usuario, correo electrónico o DNI" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="actualizarIconoIdentificador(this)">
+          </div>
+          <div class="field-hint"><i class="fa-solid fa-circle-info"></i> ¿Olvidó su usuario? Ingrese con su correo o su DNI.</div>
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Contraseña</label>
+          <div class="input-icon">
+            <i class="fa-solid fa-lock lead-icon"></i>
+            <input type="password" class="form-input" id="loginPass" placeholder="Ingrese su contraseña" autocomplete="current-password" style="padding-right:46px;">
+            <button type="button" class="pass-toggle" onclick="togglePassVisibility('loginPass', this)" aria-label="Mostrar u ocultar contraseña"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="doLogin()" style="margin-top:6px;padding:12px 20px;">
+          <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
+        </button>
+        <a id="btnDescargarApp" class="btn btn-outline btn-block hidden" href="#" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none;">
+          <i class="fa-solid fa-mobile-screen-button"></i> Descargar App
+        </a>
+      </div>
+
+      <!-- Register Form -->
+      <div id="form-register" class="login-form hidden">
+        <div class="form-group">
+          <label>Nombre Completo <span class="required">*</span></label>
+          <input type="text" class="form-input" id="regNombre" placeholder="Nombre completo">
+        </div>
+        <div class="form-group">
+          <label>Documento de Identidad <span class="required">*</span></label>
+          <input type="text" class="form-input" id="regDocumento" placeholder="Documento">
+        </div>
+        <div class="form-group">
+          <label>Correo Electrónico <span class="required">*</span></label>
+          <input type="email" class="form-input" id="regCorreo" placeholder="correo@ejemplo.com">
+        </div>
+        <div class="form-group">
+          <label>Teléfono <span class="required">*</span></label>
+          <input type="tel" class="form-input" id="regTelefono" placeholder="Teléfono">
+        </div>
+        <div class="form-group">
+          <label>Puesto en la Empresa <span class="required">*</span></label>
+          <input type="text" class="form-input" id="regPuesto" placeholder="Cargo / Puesto">
+        </div>
+        <div class="form-group">
+          <label>Usuario <span class="required">*</span></label>
+          <input type="text" class="form-input" id="regUsuario" placeholder="Nombre de usuario">
+        </div>
+        <div class="form-group">
+          <label>Contraseña <span class="required">*</span></label>
+          <input type="password" class="form-input" id="regContrasena" placeholder="Contraseña">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="doRegister()" style="margin-top:6px;">
+          <i class="fa-solid fa-user-plus"></i> Registrarse
+        </button>
+      </div>
+
+      <!-- Recover Form -->
+      <div id="form-recover" class="login-form hidden">
+        <div class="form-group">
+          <label>Usuario, correo o DNI</label>
+          <div class="input-icon">
+            <i class="fa-regular fa-envelope lead-icon"></i>
+            <input type="text" class="form-input" id="recoverInput" placeholder="Usuario, correo electrónico o DNI" autocapitalize="none" autocorrect="off" spellcheck="false">
+          </div>
+          <div class="field-hint"><i class="fa-solid fa-circle-info"></i> Le enviaremos sus datos de acceso a su correo registrado.</div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="doRecover()" style="margin-top:6px;">
+          <i class="fa-solid fa-paper-plane"></i> Enviar Datos de Acceso
+        </button>
+      </div>
+
+      <div class="login-foot"><i class="fa-solid fa-shield-halved"></i> Acceso seguro · Su sesión se recuerda hasta que la cierre.</div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================ -->
+<!-- MAIN APP -->
+<!-- ================================================================ -->
+<div id="appContainer" class="app-container hidden">
+
+  <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div id="sidebarLogo"></div>
+      <h3 id="sidebarEmpresa">Sistema</h3>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarUserAvatar">AD</div>
+      <div class="user-info">
+        <h4 id="sidebarUserName">Usuario</h4>
+        <p id="sidebarUserCargo">Cargo</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <!-- Menu items will be injected here -->
+    </nav>
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="showChangePasswordModal()">
+        <span class="nav-icon"><i class="fa-solid fa-key"></i></span>
+        <span>Cambiar Contraseña</span>
+      </div>
+      <div class="nav-item" onclick="logout()">
+        <span class="nav-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
+        <span>Cerrar Sesión</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="content-header">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+        <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Abrir menú"><i class="fa-solid fa-bars"></i></button>
+        <div class="header-title">
+          <div class="header-crumb" id="contentCrumb"><i class="fa-solid fa-heart-pulse"></i>Panel</div>
+          <h2 id="contentTitle">Inicio</h2>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="header-date"><i class="fa-regular fa-calendar"></i><span id="headerDate"></span></span>
+        <button class="icon-btn hidden" id="headerNotifBtn" onclick="navigateTo('notificaciones')" aria-label="Notificaciones" data-tooltip="Notificaciones">
+          <i class="fa-regular fa-bell"></i>
+          <span class="dot-badge hidden" id="badge-header-notif">0</span>
+        </button>
+        <button class="icon-btn" onclick="navigateTo('dashboard')" aria-label="Dashboard" data-tooltip="Dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+        </button>
+      </div>
+    </header>
+    <div class="content-body" id="contentBody">
+      <!-- Page content will be rendered here -->
+    </div>
+  </main>
+</div>
+
+<script src="js/config.js?v=1.0.0"></script>
+  <script src="js/api.js?v=1.0.0"></script>
+  <script src="js/app.js?v=1.0.0"></script>
+  <script src="js/movimiento.js?v=1.0.0"></script>
+
+<script>
+  // Set today's date in header
+  document.getElementById('headerDate').textContent = new Date().toLocaleDateString('es-PE', {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  });
+
+  // Mostrar / ocultar contraseña en el login
+  function togglePassVisibility(inputId, btn) {
+    var inp = document.getElementById(inputId);
+    if (!inp) return;
+    var mostrar = inp.type === 'password';
+    inp.type = mostrar ? 'text' : 'password';
+    if (btn) btn.innerHTML = mostrar ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+  }
+
+  // Cambia el icono del campo según lo que se escribe: correo, DNI o usuario
+  function actualizarIconoIdentificador(inp) {
+    var ic = document.getElementById('loginUserIcon');
+    if (!ic) return;
+    var v = String(inp.value || '').trim();
+    var cls = 'fa-regular fa-user';
+    if (v.indexOf('@') !== -1) cls = 'fa-regular fa-envelope';
+    else if (/^[\d\s.\-]{6,}$/.test(v)) cls = 'fa-regular fa-id-card';
+    ic.className = cls + ' lead-icon';
+  }
+
+  // Nombre de la empresa en la tarjeta y en el panel de identidad
+  function setEmpresaLogin(nombre) {
+    if (!nombre) return;
+    document.getElementById('loginEmpresaNombre').textContent = nombre;
+    var hero = document.getElementById('loginHeroEmpresa');
+    if (hero) hero.textContent = nombre;
+  }
+
+  // Aplica el color configurado (ignora el azul por defecto antiguo para conservar el tema de salud)
+  function aplicarColorLogin(config) {
+    if (typeof colorTemaValido === 'function') {
+      var c = colorTemaValido(config && config.ColorFondoLogin);
+      if (c) document.documentElement.style.setProperty('--primary', c);
+    }
+  }
+
+  // Intentar reingreso automático con la sesión guardada (recordar hasta cerrar sesión)
+  var _autoLoginEnCurso = false;
+  try {
+    if (typeof intentarAutoLogin === 'function') {
+      _autoLoginEnCurso = intentarAutoLogin();
+    }
+  } catch(e) {}
+
+  // Muestra u oculta el botón "Descargar App" según la configuración
+  function aplicarLinkDescargaApp(config) {
+    var btn = document.getElementById('btnDescargarApp');
+    if (!btn) return;
+    var link = config && config.LinkDescargaApp ? String(config.LinkDescargaApp).trim() : '';
+    if (link) { btn.href = link; btn.classList.remove('hidden'); }
+    else { btn.href = '#'; btn.classList.add('hidden'); }
+  }
+
+  // Muestra u oculta la pestaña "Registrarse" del login según la configuración
+  function aplicarVisibilidadRegistro(config) {
+    var permitido = !config || String(config.RegistroActivo || 'Si').toLowerCase() !== 'no';
+    var tabReg = document.querySelector('.login-tab[data-tab="register"]');
+    if (tabReg) tabReg.classList.toggle('hidden', !permitido);
+    // Si el registro está desactivado y esa pestaña estaba activa, volver a "Iniciar Sesión"
+    if (!permitido && tabReg && tabReg.classList.contains('active')) {
+      if (typeof showLoginTab === 'function') showLoginTab('login');
+    }
+  }
+
+  // Marca del login guardada en este navegador: se muestra al instante
+  var MARCA_LOGIN_KEY = 'marcaLogin_v1';
+  function mostrarLogoLogin(logo) {
+    if (!logo || String(logo).indexOf('data:') !== 0) return;
+    var img = document.getElementById('loginLogoImg');
+    img.src = logo;
+    img.classList.remove('hidden');
+  }
+  function guardarMarcaLogin(cambios) {
+    try {
+      var m = JSON.parse(localStorage.getItem(MARCA_LOGIN_KEY) || '{}');
+      for (var k in cambios) m[k] = cambios[k];
+      if (m.logo && m.logo.length > 300000) delete m.logo;
+      localStorage.setItem(MARCA_LOGIN_KEY, JSON.stringify(m));
+    } catch(e) {}
+  }
+  try {
+    var _marca = JSON.parse(localStorage.getItem(MARCA_LOGIN_KEY) || 'null');
+    if (_marca && _marca.config) {
+      if (_marca.config.NombreEmpresa) setEmpresaLogin(_marca.config.NombreEmpresa);
+      aplicarColorLogin(_marca.config);
+      aplicarVisibilidadRegistro(_marca.config);
+      aplicarLinkDescargaApp(_marca.config);
+      mostrarLogoLogin(_marca.logo);
+    }
+  } catch(e) {}
+
+  // Cargar config del login de inmediato (no esperar a inicializarSistema)
+  google.script.run.withSuccessHandler(function(config) {
+    if (config && config.NombreEmpresa) setEmpresaLogin(config.NombreEmpresa);
+    aplicarColorLogin(config);
+    aplicarVisibilidadRegistro(config);
+    aplicarLinkDescargaApp(config);
+    if (config) guardarMarcaLogin({config: {NombreEmpresa: config.NombreEmpresa || '', ColorFondoLogin: config.ColorFondoLogin || '',
+      RegistroActivo: config.RegistroActivo || '', LinkDescargaApp: config.LinkDescargaApp || ''}});
+    // Cargar logo de forma diferida
+    if (config && config.LogotipoURL === 'HAS_LOGO') {
+      google.script.run.withSuccessHandler(function(logo) {
+        mostrarLogoLogin(logo);
+        if (logo && logo.indexOf('data:') === 0) guardarMarcaLogin({logo: logo});
+      }).withFailureHandler(function(){}).obtenerLogoEmpresa();
+    } else if (config) {
+      guardarMarcaLogin({logo: ''});
+      document.getElementById('loginLogoImg').classList.add('hidden');
+    }
+  }).withFailureHandler(function(){}).obtenerConfiguracionSinLogo();
+
+  // Inicializar el sistema en paralelo (no bloquea la pantalla de login)
+  google.script.run.withSuccessHandler(function(r) {
+    console.log('Sistema inicializado');
+    // Si es la primera vez (config vacía), recargar config del login
+    if (!document.getElementById('loginEmpresaNombre').textContent ||
+        document.getElementById('loginEmpresaNombre').textContent === 'Sistema de Solicitudes') {
+      google.script.run.withSuccessHandler(function(config) {
+        if (config && config.NombreEmpresa) setEmpresaLogin(config.NombreEmpresa);
+        aplicarColorLogin(config);
+        aplicarVisibilidadRegistro(config);
+        aplicarLinkDescargaApp(config);
+      }).withFailureHandler(function(){}).obtenerConfiguracionSinLogo();
+    }
+  }).withFailureHandler(function(e) {
+    console.log('Error inicializando: ' + (e && e.message ? e.message : e));
+  }).inicializarSistema();
+</script>
+
+</body>
+</html>
